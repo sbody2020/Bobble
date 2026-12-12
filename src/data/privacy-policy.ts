@@ -5,7 +5,7 @@ export const PRIVACY_VERSION = '1.3';
 export const PRIVACY_OPERATOR =
   'Operator: N2 Therapy Australia PTY LTD T/A Bobble App, ABN/ACN 16633627219';
 export const PRIVACY_CONTACT = 'Privacy Contact: support@bobble.au';
-export const PRIVACY_ADDRESS = 'Address: 29 Wentworth Street, Shellharbour, NSW, 2529';
+export const PRIVACY_ADDRESS = 'Address: Suite 1246 Shop 1/187 Princes Hwy, Albion Park Rail, NSW, 2527';
 
 export const PRIVACY_INTRO = 'PRIVACY POLICY\nLast updated: 11/08/2026\nEffective date: 11/08/2026';
 
