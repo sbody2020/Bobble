@@ -1,7 +1,7 @@
 {
   "expo": {
     "name": "Bobble",
-    "slug": "Bobble",
+    "slug": "bobble-app",
     "version": "1.0.2",
     "orientation": "portrait",
     "icon": "./src/assets/images/bobble-app-icon.png",
@@ -268,7 +268,7 @@
             }
           }
         },
-        "projectId": "81e6a3de-e20f-4a4b-b6de-28e44527dd6c"
+        "projectId": "19835c14-bb85-4c1b-a52f-a612f55c663c"
       },
       "router": {}
     }
