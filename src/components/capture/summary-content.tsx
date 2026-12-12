@@ -1,7 +1,11 @@
 import { Check } from 'lucide-react-native';
 import { ActivityIndicator, Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { GeneratedTask, GeneratedTaskRow } from '@/src/components/capture/generated-task-row';
+import {
+  GeneratedTask,
+  GeneratedTaskRow,
+  type GeneratedTaskUpdate,
+} from '@/src/components/capture/generated-task-row';
 import { useBobbleColors } from '@/src/hooks/use-bobble-colors';
 import { useNightForeground } from '@/src/hooks/use-night-foreground';
 import { Typography } from '@/src/theme/fonts';
@@ -63,7 +67,7 @@ type SummaryContentProps = {
   tasks?: GeneratedTask[];
   isGeneratingTasks?: boolean;
   onGenerateTasks?: () => void;
-  onUpdateTask?: (id: string, title: string) => void;
+  onUpdateTask?: (id: string, values: GeneratedTaskUpdate) => void;
   onDeleteTask?: (id: string) => void;
 };
 
@@ -103,8 +107,12 @@ export function SummaryContent({
         ))}
       </View>
 
-      <Text style={[styles.suggestionsTitle, { color: night.text ?? colors.text }]}>Suggestions</Text>
-      <Text style={[styles.suggestionsHint, { color: night.textSecondary ?? colors.textSecondary }]}>
+      <Text style={[styles.suggestionsTitle, { color: night.text ?? colors.text }]}>
+        Suggestions
+      </Text>
+      <Text
+        style={[styles.suggestionsHint, { color: night.textSecondary ?? colors.textSecondary }]}
+      >
         Tap generate to create tasks you can edit — Bobble does the work for you.
       </Text>
       {DEMO_BOBBLE.suggestions.map((suggestion) => {
@@ -120,7 +128,12 @@ export function SummaryContent({
               <Text style={[styles.suggestionText, { color: night.text ?? colors.text }]}>
                 {suggestion.title}
               </Text>
-              <Text style={[styles.suggestionDescription, { color: night.textSecondary ?? colors.textSecondary }]}>
+              <Text
+                style={[
+                  styles.suggestionDescription,
+                  { color: night.textSecondary ?? colors.textSecondary },
+                ]}
+              >
                 {suggestion.description}
               </Text>
             </View>
@@ -166,7 +179,12 @@ export function SummaryContent({
             {isGeneratingTasks ? (
               <View style={styles.generatingRow}>
                 <ActivityIndicator size="small" color={colors.primary} />
-                <Text style={[styles.generatingText, { color: night.textSecondary ?? colors.textSecondary }]}>
+                <Text
+                  style={[
+                    styles.generatingText,
+                    { color: night.textSecondary ?? colors.textSecondary },
+                  ]}
+                >
                   Adding tasks...
                 </Text>
               </View>
