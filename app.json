@@ -12,7 +12,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.bobble.au",
       "associatedDomains": ["applinks:bobble.au", "applinks:www.bobble.au"],
-      "buildNumber": "2",
+      "buildNumber": "3",
       "usesAppleSignIn": true,
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
