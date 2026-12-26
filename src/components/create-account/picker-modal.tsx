@@ -33,6 +33,8 @@ type PickerModalProps = {
   searchable?: boolean;
   searchPlaceholder?: string;
   embedded?: boolean;
+  /** Fixed row height. Lets a long list open scrolled to the selected option. */
+  rowHeight?: number;
   onSelect: (id: string) => void;
   onClose: () => void;
 };
@@ -45,6 +47,7 @@ export function PickerModal({
   searchable = true,
   searchPlaceholder = 'Search',
   embedded = false,
+  rowHeight,
   onSelect,
   onClose,
 }: PickerModalProps) {
@@ -74,7 +77,8 @@ export function PickerModal({
   };
 
   useEffect(() => {
-    if (!visible || !selectedId) return;
+    // Fixed-height lists start in place through initialScrollIndex instead.
+    if (!visible || !selectedId || rowHeight) return;
     const selectedIndex = filtered.findIndex((option) => option.id === selectedId);
     if (selectedIndex < 0) return;
     const scrollTimer = setTimeout(() => {
@@ -85,7 +89,12 @@ export function PickerModal({
       });
     }, 0);
     return () => clearTimeout(scrollTimer);
-  }, [filtered, selectedId, visible]);
+  }, [filtered, rowHeight, selectedId, visible]);
+
+  // A few rows above the selection, so it opens with some context around it.
+  const initialIndex = rowHeight
+    ? Math.max(0, filtered.findIndex((option) => option.id === selectedId) - 3)
+    : undefined;
 
   const content = (
     <View style={[styles.root, embedded && [StyleSheet.absoluteFillObject, styles.embeddedOverlay]]}>
@@ -136,6 +145,12 @@ export function PickerModal({
           ListEmptyComponent={
             <Text style={[styles.empty, { color: colors.textSecondary }]}>No results</Text>
           }
+          getItemLayout={
+            rowHeight
+              ? (_, index) => ({ length: rowHeight, offset: rowHeight * index, index })
+              : undefined
+          }
+          initialScrollIndex={initialIndex}
           onScrollToIndexFailed={(info) => {
             listRef.current?.scrollToOffset({
               offset: info.averageItemLength * info.index,
@@ -150,6 +165,7 @@ export function PickerModal({
                 style={({ pressed }) => [
                   styles.row,
                   { borderBottomColor: colors.border },
+                  rowHeight ? { height: rowHeight, paddingVertical: 0 } : null,
                   pressed && { backgroundColor: colors.borderLight },
                 ]}
               >

@@ -9,10 +9,7 @@ import {
   buildWeeklyWorkoutPlanTasks,
   TASK_STAGGER_MS,
 } from '@/src/components/capture/generate-capture-tasks';
-import {
-  GeneratedTask,
-  type GeneratedTaskUpdate,
-} from '@/src/components/capture/generated-task-row';
+import { GeneratedTask } from '@/src/components/capture/generated-task-row';
 import { SegmentTabs, SummaryTab } from '@/src/components/capture/segment-tabs';
 import { DEMO_BOBBLE, SummaryContent } from '@/src/components/capture/summary-content';
 import { PrimaryButton } from '@/src/components/onboarding/primary-button';
@@ -79,12 +76,8 @@ export default function SummaryScreen() {
     });
   }, [isGeneratingTasks, tasks.length]);
 
-  const handleUpdateTask = useCallback((id: string, values: GeneratedTaskUpdate) => {
-    setTasks((prev) =>
-      prev.map((task) =>
-        task.id === id ? { ...task, title: values.title, dueAt: values.dueAt } : task
-      )
-    );
+  const handleUpdateTask = useCallback((id: string, title: string) => {
+    setTasks((prev) => prev.map((task) => (task.id === id ? { ...task, title } : task)));
   }, []);
 
   const handleDeleteTask = useCallback((id: string) => {
@@ -103,10 +96,7 @@ export default function SummaryScreen() {
 
       <ScrollView
         style={styles.scroll}
-        contentContainerStyle={[
-          styles.scrollContent,
-          { paddingBottom: androidSafeBottom(insets.bottom) + 100 },
-        ]}
+        contentContainerStyle={[styles.scrollContent, { paddingBottom: androidSafeBottom(insets.bottom) + 100 }]}
         showsVerticalScrollIndicator={false}
       >
         <SummaryContent

@@ -5,6 +5,7 @@ import {
   SettingsSection,
 } from '@/src/components/settings/settings-screen-layout';
 import { router } from 'expo-router';
+import { useAppStore } from '@/src/store/app-store';
 import { BUG_REPORT_EMAIL, openEmail, SUPPORT_CONTACT_EMAIL } from '@/src/utils/support-email';
 import { toast } from '@/src/utils/toast';
 
@@ -17,11 +18,14 @@ async function handleEmail(to: string, subject: string) {
 }
 
 export default function HelpScreen() {
+  const replayWalkthrough = () => {
+    useAppStore.getState().setHasCompletedWalkthrough(false);
+    router.dismissAll();
+    router.replace('/(tabs)');
+  };
   return (
     <SettingsScreenLayout title="Help & Support">
-      <SettingsDescription>
-        Get answers, report issues, or reach our team.
-      </SettingsDescription>
+      <SettingsDescription>Get answers, report issues, or reach our team.</SettingsDescription>
 
       <SettingsSection title="Support">
         <SettingsLinkRow label="FAQ" onPress={() => router.push('/settings/faq')} />
@@ -37,7 +41,7 @@ export default function HelpScreen() {
       </SettingsSection>
 
       <SettingsSection title="Guides">
-        <SettingsLinkRow label="Getting started with Bobbles" isLast />
+        <SettingsLinkRow label="Getting started with Bobbles" onPress={replayWalkthrough} isLast />
       </SettingsSection>
     </SettingsScreenLayout>
   );

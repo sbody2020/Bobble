@@ -84,6 +84,15 @@ export function getIncompleteOverdueTasks(tasks: Task[]): Task[] {
     .sort((a, b) => new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime());
 }
 
+const DONE_VISIBLE_MS = 24 * 60 * 60 * 1000;
+
+/** Open tasks, plus ones completed in the last 24 hours so they don't vanish on tick. */
+export function isOpenOrRecentlyDone(task: Task): boolean {
+  if (!task.done) return true;
+  const completedAt = new Date(task.completedAt ?? task.updatedAt).getTime();
+  return Date.now() - completedAt < DONE_VISIBLE_MS;
+}
+
 const GROUP_ORDER: { label: string; key: TaskGroup }[] = [
   { label: 'Overdue', key: 'overdue' },
   { label: 'Today', key: 'today' },
@@ -91,12 +100,30 @@ const GROUP_ORDER: { label: string; key: TaskGroup }[] = [
   { label: 'Upcoming', key: 'upcoming' },
 ];
 
+function completedTime(task: Task): number {
+  return new Date(task.completedAt ?? task.updatedAt).getTime() || 0;
+}
+
+/**
+ * Group tasks into date sections. With `separateDone`, completed tasks go into a
+ * trailing "Done" section (most recently completed first) instead of their date section.
+ */
 export function buildTaskSections(
-  tasks: Task[]
+  tasks: Task[],
+  options: { separateDone?: boolean } = {}
 ): { label: string; tasks: TaskItem[] }[] {
-  const items = tasks.map(mapTaskToItem);
-  return GROUP_ORDER.map(({ label, key }) => ({
+  const { separateDone = false } = options;
+  const items = (separateDone ? tasks.filter((task) => !task.done) : tasks).map(mapTaskToItem);
+  const sections = GROUP_ORDER.map(({ label, key }) => ({
     label,
     tasks: items.filter((item) => item.group === key),
   })).filter((section) => section.tasks.length > 0);
+
+  if (!separateDone) return sections;
+
+  const done = tasks
+    .filter((task) => task.done)
+    .sort((a, b) => completedTime(b) - completedTime(a))
+    .map(mapTaskToItem);
+  return done.length > 0 ? [...sections, { label: 'Done', tasks: done }] : sections;
 }

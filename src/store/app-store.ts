@@ -15,6 +15,7 @@ interface AppState {
   isGuest: boolean;
   hasOnboarded: boolean;
   hasHydrated: boolean;
+  hasCompletedWalkthrough: boolean;
   /** Explicit appearance; `null` follows the device light/dark setting. */
   themeOverride: 'light' | 'dark' | null;
   syncCalendarId: string | null;
@@ -32,6 +33,7 @@ interface AppState {
   setGuestSubscription: (subscription: UserSubscription | null) => void;
   setHasOnboarded: (value: boolean) => void;
   setHasHydrated: (value: boolean) => void;
+  setHasCompletedWalkthrough: (value: boolean) => void;
   setThemeOverride: (theme: 'light' | 'dark' | null) => void;
   setSyncCalendarId: (id: string | null) => void;
   setSyncReminderListId: (id: string | null) => void;
@@ -51,6 +53,7 @@ const createAppState: StateCreator<AppState> = (set) => ({
   isGuest: false,
   hasOnboarded: false,
   hasHydrated: isDemoMode,
+  hasCompletedWalkthrough: false,
   themeOverride: null,
   syncCalendarId: null,
   syncReminderListId: null,
@@ -94,6 +97,8 @@ const createAppState: StateCreator<AppState> = (set) => ({
   setHasOnboarded: (value) => set({ hasOnboarded: value }),
 
   setHasHydrated: (value) => set({ hasHydrated: value }),
+
+  setHasCompletedWalkthrough: (value) => set({ hasCompletedWalkthrough: value }),
 
   setThemeOverride: (theme) => set({ themeOverride: theme }),
 
@@ -165,6 +170,7 @@ export const useAppStore = isDemoMode
           isAuthenticated: state.isAuthenticated,
           isGuest: state.isGuest,
           hasOnboarded: state.hasOnboarded,
+          hasCompletedWalkthrough: state.hasCompletedWalkthrough,
           themeOverride: state.themeOverride,
           syncCalendarId: state.syncCalendarId,
           syncReminderListId: state.syncReminderListId,
