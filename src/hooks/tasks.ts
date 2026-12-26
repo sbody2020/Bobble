@@ -158,7 +158,11 @@ export function useToggleTask() {
       await qc.cancelQueries({ queryKey: queryKeys.tasks.all });
       const snapshot = qc.getQueriesData<Task[]>({ queryKey: queryKeys.tasks.all });
       qc.setQueriesData<Task[]>({ queryKey: queryKeys.tasks.all }, (prev) =>
-        prev?.map((task) => (task._id === id ? { ...task, done: !task.done } : task))
+        prev?.map((task) =>
+          task._id === id
+            ? { ...task, done: !task.done, completedAt: task.done ? null : new Date().toISOString() }
+            : task
+        )
       );
       return { snapshot } as { snapshot: TasksSnapshot };
     },

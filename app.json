@@ -1,8 +1,8 @@
 {
   "expo": {
     "name": "Bobble",
-    "slug": "bobble-app",
-    "version": "1.0.2",
+    "slug": "Bobble",
+    "version": "1.0.4",
     "orientation": "portrait",
     "icon": "./src/assets/images/bobble-app-icon.png",
     "scheme": "bobble",
@@ -12,7 +12,7 @@
       "supportsTablet": false,
       "bundleIdentifier": "com.bobble.au",
       "associatedDomains": ["applinks:bobble.au", "applinks:www.bobble.au"],
-      "buildNumber": "3",
+      "buildNumber": "9",
       "usesAppleSignIn": true,
       "googleServicesFile": "./GoogleService-Info.plist",
       "infoPlist": {
@@ -46,7 +46,7 @@
     },
     "android": {
       "icon": "./src/assets/images/bobble-app-icon.png",
-      "versionCode": 19,
+      "versionCode": 25,
       "adaptiveIcon": {
         "foregroundImage": "./src/assets/images/android-icon-foreground.png",
         "monochromeImage": "./src/assets/images/android-icon-monochrome.png",
@@ -109,6 +109,8 @@
     },
     "plugins": [
       "./plugins/with-bobble-ios-privacy.js",
+      "./plugins/with-ios-scene-lifecycle.js",
+      "./plugins/with-ios-xcode-compat.js",
       "./plugins/with-bobble-native-splash.js",
       "./plugins/with-android-purchase-launch-mode.js",
       "@bacons/apple-targets",
@@ -268,7 +270,7 @@
             }
           }
         },
-        "projectId": "19835c14-bb85-4c1b-a52f-a612f55c663c"
+        "projectId": "81e6a3de-e20f-4a4b-b6de-28e44527dd6c"
       },
       "router": {}
     }

@@ -141,6 +141,9 @@ export async function updateTask(id: string, body: UpdateTaskBody): Promise<Task
     ...body,
     updatedAt: new Date().toISOString(),
   };
+  if (body.done !== undefined && body.done !== taskStore[index].done) {
+    updated.completedAt = body.done ? updated.updatedAt : null;
+  }
   setTaskStore(taskStore.map((task) => (task._id === id ? updated : task)));
   return updated;
 }

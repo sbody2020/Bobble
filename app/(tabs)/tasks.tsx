@@ -14,7 +14,7 @@ import { FAB_SIZE, FabButton } from '@/src/components/ui/fab-button';
 import { FilterChips } from '@/src/components/ui/filter-chips';
 import { ScreenHeader } from '@/src/components/ui/screen-header';
 import { TASK_FILTERS, TaskFilter } from '@/src/data/demo-data';
-import { buildTaskSections } from '@/src/features/tasks/adapter';
+import { buildTaskSections, isOpenOrRecentlyDone } from '@/src/features/tasks/adapter';
 import type { TaskFilterParam } from '@/src/features/tasks/types';
 import {
   useCreateTask,
@@ -70,10 +70,15 @@ export default function TasksScreen() {
   const toggleTask = useToggleTask();
   const deleteTask = useDeleteTask();
 
-  const sections = useMemo(
-    () => buildTaskSections(filter === 'Done' ? tasks : tasks.filter((task) => !task.done)),
-    [filter, tasks],
-  );
+  const sections = useMemo(() => {
+    if (filter === 'Done') return buildTaskSections(tasks);
+    // All: recently completed tasks get their own Done section instead of sitting under a date.
+    if (filter === 'All') {
+      return buildTaskSections(tasks.filter(isOpenOrRecentlyDone), { separateDone: true });
+    }
+    // Overdue / Today / Upcoming chips only list unfinished tasks.
+    return buildTaskSections(tasks.filter((task) => !task.done));
+  }, [filter, tasks]);
   const isSubmitting = createTask.isPending || updateTask.isPending;
 
   const openEdit = (id: string) => {

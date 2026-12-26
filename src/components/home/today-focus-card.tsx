@@ -43,7 +43,7 @@ export function TodayFocusCard({
       ]}
     >
       <Text style={[styles.title, { color: colors.primary }]}>
-        Today&apos;s Focus ({tasks.length})
+        Today&apos;s Focus ({tasks.filter((task) => !task.done).length})
       </Text>
 
       {hasTasks ? (

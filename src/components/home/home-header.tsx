@@ -1,3 +1,4 @@
+import { WalkthroughTarget } from '@/src/components/walkthrough/walkthrough-context';
 import { Moon, Sun } from 'lucide-react-native';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
@@ -43,14 +44,16 @@ export function HomeHeader({ greeting, name, avatarUrl, onProfilePress }: HomeHe
           )}
         </Pressable>
 
-        <Pressable onPress={onProfilePress} hitSlop={8}>
-          <ProfileAvatar
-            size={48}
-            showCamera={false}
-            centered={false}
-            imageSource={avatarUrl ? { uri: avatarUrl } : undefined}
-          />
-        </Pressable>
+        <WalkthroughTarget id="profile">
+          <Pressable onPress={onProfilePress} hitSlop={8}>
+            <ProfileAvatar
+              size={48}
+              showCamera={false}
+              centered={false}
+              imageSource={avatarUrl ? { uri: avatarUrl } : undefined}
+            />
+          </Pressable>
+        </WalkthroughTarget>
       </View>
     </View>
   );

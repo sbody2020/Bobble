@@ -5,7 +5,6 @@
   },
   "build": {
     "development": {
-      "corepack": true,
       "environment": "development",
       "env": {
         "EXPO_PUBLIC_APP_ENV": "development"
@@ -16,7 +15,6 @@
       }
     },
     "preview": {
-      "corepack": true,
       "environment": "preview",
       "env": {
         "EXPO_PUBLIC_APP_ENV": "preview"
@@ -27,7 +25,6 @@
       }
     },
     "production": {
-      "corepack": true,
       "environment": "production",
       "env": {
         "EXPO_PUBLIC_APP_ENV": "production"
