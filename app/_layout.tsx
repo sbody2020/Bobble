@@ -180,6 +180,7 @@ function AppShell() {
             }}
           />
           <Stack.Screen name="bobble" options={{ headerShown: false }} />
+          <Stack.Screen name="theme" options={{ headerShown: false }} />
           <Stack.Screen name="settings" options={{ headerShown: false }} />
           <Stack.Screen name="share" options={{ presentation: 'modal', headerShown: false }} />
           <Stack.Screen

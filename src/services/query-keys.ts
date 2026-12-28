@@ -11,6 +11,7 @@ export const queryKeys = {
   mindMap: {
     all: ['mindMap'] as const,
     list: ['mindMap', 'list'] as const,
+    overrides: (userId: string) => ['mindMap', 'overrides', userId] as const,
   },
   bobbles: {
     all: ['bobbles'] as const,

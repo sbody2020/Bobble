@@ -1,8 +1,8 @@
 import { Image } from 'expo-image';
 import { Href, router } from 'expo-router';
-import { CalendarDays, X } from 'lucide-react-native';
+import { CalendarDays } from 'lucide-react-native';
 import { useMemo, useState } from 'react';
-import { Modal, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import type {
@@ -10,14 +10,16 @@ import type {
   MindMapDateFilter,
 } from '@/src/components/brain-map/date-range-filter';
 import { DateRangeFilter } from '@/src/components/brain-map/date-range-filter';
-import { MindMapClusterView } from '@/src/components/brain-map/mind-map-cluster';
 import { PinchZoomMindMap } from '@/src/components/brain-map/pinch-zoom-mind-map';
-import { PrimaryButton } from '@/src/components/onboarding/primary-button';
-import { AppBackground } from '@/src/components/ui/app-background';
+import {
+  ProLockSheet,
+  type BrainMapLockReason,
+} from '@/src/components/brain-map/pro-lock-sheet';
+import { ThemeMap } from '@/src/components/brain-map/theme-map';
 import { ScreenLoading } from '@/src/components/ui/screen-loading';
-import { DEMO_MIND_MAP } from '@/src/data/demo-data';
-import type { MindMapCluster } from '@/src/features/mind-map/types';
-import { useMindMapClusters } from '@/src/hooks/mind-map';
+import type { DateRange } from '@/src/features/mind-map/build-theme-map';
+import type { ThemeMapTheme } from '@/src/features/mind-map/types';
+import { useThemeBrainMap } from '@/src/hooks/mind-map';
 import { useBobbleColors } from '@/src/hooks/use-bobble-colors';
 import { useNightForeground } from '@/src/hooks/use-night-foreground';
 import { useIsPro } from '@/src/hooks/use-subscription';
@@ -26,18 +28,11 @@ import { Typography } from '@/src/theme/fonts';
 
 const MINDMAP_ICON = require('@/src/assets/images/tab-icons/mindmap-active.png');
 
-function clusterDate(cluster: MindMapCluster) {
-  const rawDate = cluster.captureAt || cluster.createdAt;
-  if (!rawDate) return null;
-  const date = new Date(rawDate);
-  return Number.isNaN(date.getTime()) ? null : date;
-}
-
 function startOfDay(date: Date) {
   return new Date(date.getFullYear(), date.getMonth(), date.getDate());
 }
 
-function dateBounds(filter: MindMapDateFilter, customRange: CustomDateRange) {
+function dateBounds(filter: MindMapDateFilter, customRange: CustomDateRange): DateRange {
   const today = startOfDay(new Date());
   if (filter === 'week') {
     const start = new Date(today);
@@ -60,139 +55,35 @@ function dateBounds(filter: MindMapDateFilter, customRange: CustomDateRange) {
   return null;
 }
 
-const DEMO_CLUSTERS: MindMapCluster[] = [
-  {
-    _id: 'mind-map-demo-day-1',
-    user: 'demo',
-    sourceBobbleId: 'demo-bobble-day-1',
-    captureAt: '',
-    centerTitle: 'Jul 21',
-    bobbleTitleSnapshot: 'Fitness goals & first steps',
-    taskNodes: DEMO_MIND_MAP.nodes.slice(0, 3),
-    createdAt: '',
-    updatedAt: '',
-  },
-  {
-    _id: 'mind-map-demo-day-2',
-    user: 'demo',
-    sourceBobbleId: 'demo-bobble-day-2',
-    captureAt: '',
-    centerTitle: 'Jul 24',
-    bobbleTitleSnapshot: 'Building a consistent routine',
-    taskNodes: [
-      {
-        id: 'schedule',
-        title: 'Schedule',
-        subtitle: 'Morning workouts',
-        backgroundColor: '#EDE9FE',
-        lineColor: '#C4B5FD',
-        position: 'top',
-      },
-      {
-        id: 'meal-prep',
-        title: 'Meal prep',
-        subtitle: 'Plan balanced meals',
-        backgroundColor: '#DCFCE7',
-        lineColor: '#86EFAC',
-        position: 'left',
-      },
-      {
-        id: 'progress',
-        title: 'Progress',
-        subtitle: 'Track each session',
-        backgroundColor: '#DBEAFE',
-        lineColor: '#93C5FD',
-        position: 'right',
-      },
-      {
-        id: 'rest',
-        title: 'Recovery',
-        subtitle: 'Sleep & stretching',
-        backgroundColor: '#FCE7F3',
-        lineColor: '#F9A8D4',
-        position: 'bottom-right',
-      },
-    ],
-    createdAt: '',
-    updatedAt: '',
-  },
-  {
-    _id: 'mind-map-demo-day-3',
-    user: 'demo',
-    sourceBobbleId: 'demo-bobble-day-3',
-    captureAt: '',
-    centerTitle: 'Aug 2',
-    bobbleTitleSnapshot: 'Reviewing progress & staying motivated',
-    taskNodes: [
-      {
-        id: 'wins',
-        title: 'Wins',
-        subtitle: 'Celebrate progress',
-        backgroundColor: '#EDE9FE',
-        lineColor: '#C4B5FD',
-        position: 'top',
-      },
-      {
-        id: 'energy',
-        title: 'Energy',
-        subtitle: 'Notice how you feel',
-        backgroundColor: '#FEF9C3',
-        lineColor: '#FDE047',
-        position: 'left',
-      },
-      {
-        id: 'adjustments',
-        title: 'Adjustments',
-        subtitle: 'Refine the routine',
-        backgroundColor: '#DBEAFE',
-        lineColor: '#93C5FD',
-        position: 'right',
-      },
-      {
-        id: 'next-goal',
-        title: 'Next goal',
-        subtitle: 'Plan the next step',
-        backgroundColor: '#DCFCE7',
-        lineColor: '#86EFAC',
-        position: 'bottom-left',
-      },
-      {
-        id: 'reflection',
-        title: 'Reflection',
-        subtitle: 'Keep what works',
-        backgroundColor: '#FCE7F3',
-        lineColor: '#F9A8D4',
-        position: 'bottom-right',
-      },
-    ],
-    createdAt: '',
-    updatedAt: '',
-  },
-];
-
 export default function BrainMapScreen() {
   const insets = useSafeAreaInsets();
   const colors = useBobbleColors();
   const night = useNightForeground();
-  const [showDemo, setShowDemo] = useState(false);
   const [dateFilter, setDateFilter] = useState<MindMapDateFilter>('all');
   const [customRange, setCustomRange] = useState<CustomDateRange>(null);
+  const [lock, setLock] = useState<{ reason: BrainMapLockReason; themeTitle?: string } | null>(
+    null
+  );
   const { height: tabBarHeight } = useTabBarInsets();
   const isPro = useIsPro();
-  const { data: clusters, isLoading, isRefetching, refetch } = useMindMapClusters(isPro);
-  const filteredClusters = useMemo(() => {
-    if (!clusters || dateFilter === 'all') return clusters ?? [];
-    const bounds = dateBounds(dateFilter, customRange);
-    if (!bounds) return clusters;
-    return clusters.filter((cluster) => {
-      const date = clusterDate(cluster);
-      return date ? date >= bounds.start && date < bounds.end : false;
-    });
-  }, [clusters, customRange, dateFilter]);
+  const range = useMemo(() => dateBounds(dateFilter, customRange), [customRange, dateFilter]);
+  const { map, bobbles, tasks, isLoading, isRefetching, refetch } = useThemeBrainMap(range);
+  const hasAnyContent = bobbles.some((bobble) => !bobble.archived) || tasks.length > 0;
 
-  const changeDateFilter = (filter: MindMapDateFilter, range?: CustomDateRange) => {
+  const changeDateFilter = (filter: MindMapDateFilter, nextRange?: CustomDateRange) => {
     setDateFilter(filter);
-    if (range !== undefined) setCustomRange(range);
+    if (nextRange !== undefined) setCustomRange(nextRange);
+  };
+
+  const requirePro = (reason: BrainMapLockReason, themeTitle?: string) => {
+    if (isPro) return true;
+    setLock({ reason, themeTitle });
+    return false;
+  };
+
+  const openTheme = (theme: ThemeMapTheme) => {
+    if (!requirePro('theme', theme.title)) return;
+    router.push({ pathname: '/theme/[themeId]', params: { themeId: theme.id } } as Href);
   };
 
   return (
@@ -207,51 +98,34 @@ export default function BrainMapScreen() {
     >
       <View style={styles.header}>
         <Text style={[styles.headerTitle, { color: night.text ?? colors.text }]}>Brain Map</Text>
-        {!isPro ? (
-          <Pressable
-            accessibilityRole="button"
-            accessibilityLabel="Show a mind map demo"
-            onPress={() => setShowDemo(true)}
-            style={({ pressed }) => [
-              styles.demoButton,
-              { backgroundColor: colors.surface, borderColor: colors.border },
-              pressed && styles.pressed,
-            ]}
-          >
-            <Text style={[styles.demoButtonText, { color: colors.primary }]}>Check the demo</Text>
-          </Pressable>
-        ) : null}
+        <Pressable
+          accessibilityRole="button"
+          accessibilityLabel="Ask the map"
+          onPress={() => {
+            if (!requirePro('ask')) return;
+            router.push('/theme/ask' as Href);
+          }}
+          style={({ pressed }) => [
+            styles.askButton,
+            { backgroundColor: colors.surface, borderColor: colors.border },
+            pressed && styles.pressed,
+          ]}
+        >
+          <Text style={[styles.askButtonText, { color: colors.primary }]}>Ask</Text>
+        </Pressable>
       </View>
 
-      {!isPro ? (
-        <View style={styles.empty}>
-          <View style={[styles.iconWrap, { backgroundColor: colors.surface }]}>
-            <Image source={MINDMAP_ICON} style={styles.icon} contentFit="contain" />
-          </View>
-          <Text style={[styles.title, { color: colors.text }]}>
-            Mind Maps & Insights
-          </Text>
-          <Text style={[styles.subtitle, { color: colors.textSecondary }]}>
-            Upgrade to Bobble Pro to unlock mind maps and deeper insights from your captures.
-          </Text>
-          <PrimaryButton
-            label="Unlock Bobble Pro"
-            onPress={() => router.push('/paywall' as Href)}
-            style={styles.cta}
-            showChevron={false}
-          />
-        </View>
-      ) : isLoading ? (
+      {isLoading ? (
         <ScreenLoading label="Loading your brain map…" />
-      ) : !clusters?.length ? (
+      ) : !hasAnyContent ? (
         <View style={styles.empty}>
           <View style={[styles.iconWrap, { backgroundColor: colors.surface }]}>
             <Image source={MINDMAP_ICON} style={styles.icon} contentFit="contain" />
           </View>
           <Text style={[styles.title, { color: night.text ?? colors.text }]}>Your Brain Map</Text>
           <Text style={[styles.subtitle, { color: night.textSecondary ?? colors.textSecondary }]}>
-            Create tasks from a Bobble to grow your map. Each capture day becomes a node with its
-            tasks around it.
+            Capture a Bobble to grow your map. Related thoughts gather into themes you can open and
+            act on.
           </Text>
         </View>
       ) : (
@@ -261,111 +135,121 @@ export default function BrainMapScreen() {
             customRange={customRange}
             onChange={changeDateFilter}
           />
-          {filteredClusters.length ? (
-            <ScrollView
-              contentContainerStyle={styles.scrollContent}
-              showsVerticalScrollIndicator={false}
-              refreshControl={
-                <RefreshControl
-                  refreshing={isRefetching && !isLoading}
-                  onRefresh={() => void refetch()}
-                  tintColor={colors.primary}
-                />
-              }
+          <ScrollView
+            contentContainerStyle={styles.scrollContent}
+            showsVerticalScrollIndicator={false}
+            refreshControl={
+              <RefreshControl
+                refreshing={isRefetching && !isLoading}
+                onRefresh={() => void refetch()}
+                tintColor={colors.primary}
+              />
+            }
+          >
+            <Pressable
+              accessibilityRole="button"
+              onPress={() => {
+                requirePro('insight');
+              }}
+              style={[styles.card, { backgroundColor: colors.surface }]}
             >
-              <PinchZoomMindMap>
-                {filteredClusters.map((cluster, index) => (
-                  <MindMapClusterView
-                    key={cluster._id}
-                    cluster={cluster}
-                    showConnectorBelow={index < filteredClusters.length - 1}
-                  />
-                ))}
-              </PinchZoomMindMap>
-            </ScrollView>
-          ) : (
-            <View style={styles.filteredEmpty}>
-              <CalendarDays size={40} color={colors.primary} />
-              <Text style={[styles.title, { color: night.text ?? colors.text }]}>
-                No bobbles here
+              <Text style={[styles.kicker, { color: colors.primary }]}>
+                {isPro ? 'This week' : 'This week · Pro'}
               </Text>
               <Text
-                style={[styles.subtitle, { color: night.textSecondary ?? colors.textSecondary }]}
+                style={[
+                  styles.cardTitle,
+                  { color: colors.text },
+                  !isPro && styles.blurred,
+                ]}
               >
-                Try another time period or choose different dates.
+                {isPro ? map.insight.title : 'Your weekly insight is ready.'}
               </Text>
-              <Pressable
-                accessibilityRole="button"
-                onPress={() => setDateFilter('all')}
-                style={[styles.showAllButton, { backgroundColor: colors.primary }]}
-              >
-                <Text style={styles.showAllText}>Show all bobbles</Text>
-              </Pressable>
-            </View>
-          )}
+              <Text style={[styles.cardSub, { color: colors.textSecondary }]}>
+                {isPro ? map.insight.detail : 'Upgrade to see your weekly insight.'}
+              </Text>
+            </Pressable>
+
+            {map.themes.length ? (
+              <PinchZoomMindMap>
+                <ThemeMap map={map} onPressTheme={openTheme} />
+              </PinchZoomMindMap>
+            ) : (
+              <View style={styles.filteredEmpty}>
+                <CalendarDays size={40} color={colors.primary} />
+                <Text style={[styles.title, { color: night.text ?? colors.text }]}>
+                  No bobbles here
+                </Text>
+                <Text
+                  style={[styles.subtitle, { color: night.textSecondary ?? colors.textSecondary }]}
+                >
+                  Try another time period or choose different dates.
+                </Text>
+                <Pressable
+                  accessibilityRole="button"
+                  onPress={() => setDateFilter('all')}
+                  style={[styles.showAllButton, { backgroundColor: colors.primary }]}
+                >
+                  <Text style={styles.showAllText}>Show all bobbles</Text>
+                </Pressable>
+              </View>
+            )}
+
+            {map.extraThemes.length ? (
+              <View style={[styles.card, { backgroundColor: colors.surface }]}>
+                <Text style={[styles.kicker, { color: colors.primary }]}>More themes</Text>
+                {map.extraThemes.map((theme) => (
+                  <Pressable
+                    key={theme.id}
+                    onPress={() => openTheme(theme)}
+                    style={styles.row}
+                  >
+                    <Text style={[styles.rowTitle, { color: colors.text }]}>{theme.title}</Text>
+                    <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
+                      {theme.looping ? 'Looping' : `${theme.openCount} open`}
+                    </Text>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+
+            {map.loops.length ? (
+              <View style={[styles.card, { backgroundColor: colors.surface }]}>
+                <Text style={[styles.kicker, { color: colors.primary }]}>
+                  {isPro ? 'Keeps coming back' : 'Keeps coming back · Pro'}
+                </Text>
+                {map.loops.map((loop) => (
+                  <Pressable
+                    key={loop.id}
+                    onPress={() => {
+                      if (!requirePro('loop')) return;
+                      router.push({
+                        pathname: '/theme/[themeId]',
+                        params: { themeId: loop.themeId },
+                      } as Href);
+                    }}
+                    style={styles.row}
+                  >
+                    <View style={styles.rowCopy}>
+                      <Text style={[styles.rowTitle, { color: colors.text }]}>{loop.title}</Text>
+                      <Text style={[styles.rowSub, { color: colors.textSecondary }]}>
+                        Mentioned {loop.mentions} times
+                      </Text>
+                    </View>
+                  </Pressable>
+                ))}
+              </View>
+            ) : null}
+          </ScrollView>
         </View>
       )}
 
-      <Modal visible={showDemo} animationType="slide" onRequestClose={() => setShowDemo(false)}>
-        <AppBackground>
-          <View
-            style={[
-              styles.modalRoot,
-              {
-                paddingTop: insets.top + 12,
-                paddingBottom: insets.bottom,
-              },
-            ]}
-          >
-            <View style={styles.demoHeader}>
-              <View style={styles.demoHeaderCopy}>
-                <Text style={[styles.demoTitle, { color: night.text ?? colors.text }]}>
-                  Mind map demo
-                </Text>
-                <Text
-                  style={[
-                    styles.demoSubtitle,
-                    { color: night.textSecondary ?? colors.textSecondary },
-                  ]}
-                >
-                  See how your ideas grow and connect across days.
-                </Text>
-              </View>
-              <Pressable
-                accessibilityRole="button"
-                accessibilityLabel="Close mind map demo"
-                hitSlop={10}
-                onPress={() => setShowDemo(false)}
-                style={({ pressed }) => [
-                  styles.closeButton,
-                  { backgroundColor: night.isNight ? 'rgba(255, 255, 255, 0.16)' : colors.surface },
-                  pressed && styles.pressed,
-                ]}
-              >
-                <X
-                  size={20}
-                  color={night.textSecondary ?? colors.textSecondary}
-                  strokeWidth={2.2}
-                />
-              </Pressable>
-            </View>
-            <ScrollView
-              contentContainerStyle={styles.demoContent}
-              showsVerticalScrollIndicator={false}
-            >
-              <PinchZoomMindMap>
-                {DEMO_CLUSTERS.map((cluster, index) => (
-                  <MindMapClusterView
-                    key={cluster._id}
-                    cluster={cluster}
-                    showConnectorBelow={index < DEMO_CLUSTERS.length - 1}
-                  />
-                ))}
-              </PinchZoomMindMap>
-            </ScrollView>
-          </View>
-        </AppBackground>
-      </Modal>
+      <ProLockSheet
+        visible={lock !== null}
+        reason={lock?.reason ?? 'theme'}
+        themeTitle={lock?.themeTitle}
+        onClose={() => setLock(null)}
+      />
     </View>
   );
 }
@@ -386,14 +270,14 @@ const styles = StyleSheet.create({
     fontSize: 28,
     lineHeight: 36,
   },
-  demoButton: {
+  askButton: {
     minHeight: 38,
     justifyContent: 'center',
     borderRadius: 19,
     borderWidth: StyleSheet.hairlineWidth,
     paddingHorizontal: 16,
   },
-  demoButtonText: {
+  askButtonText: {
     ...Typography.button,
     fontSize: 14,
     lineHeight: 18,
@@ -402,17 +286,58 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     paddingTop: 8,
     paddingBottom: 24,
-    gap: 4,
+    gap: 12,
   },
   mapContent: {
     flex: 1,
   },
+  card: {
+    width: '100%',
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    paddingVertical: 14,
+    gap: 6,
+  },
+  kicker: {
+    ...Typography.caption,
+    fontSize: 13,
+    lineHeight: 18,
+  },
+  cardTitle: {
+    ...Typography.heading,
+    fontSize: 18,
+    lineHeight: 24,
+  },
+  cardSub: {
+    ...Typography.body,
+    fontSize: 14,
+    lineHeight: 20,
+  },
+  blurred: {
+    opacity: 0.35,
+  },
+  row: {
+    paddingVertical: 8,
+    gap: 2,
+  },
+  rowCopy: {
+    gap: 2,
+  },
+  rowTitle: {
+    ...Typography.heading,
+    fontSize: 15,
+    lineHeight: 20,
+  },
+  rowSub: {
+    ...Typography.body,
+    fontSize: 13,
+    lineHeight: 18,
+  },
   filteredEmpty: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
     gap: 10,
-    paddingBottom: 60,
+    paddingVertical: 24,
   },
   showAllButton: {
     minHeight: 42,
@@ -464,46 +389,6 @@ const styles = StyleSheet.create({
     lineHeight: 22,
     textAlign: 'center',
     maxWidth: 300,
-  },
-  cta: {
-    marginTop: 8,
-    minWidth: 220,
-  },
-  modalRoot: {
-    flex: 1,
-  },
-  demoHeader: {
-    flexDirection: 'row',
-    alignItems: 'flex-start',
-    paddingHorizontal: 20,
-    paddingBottom: 12,
-    gap: 12,
-  },
-  demoHeaderCopy: {
-    flex: 1,
-    gap: 3,
-  },
-  demoTitle: {
-    ...Typography.heading,
-    fontSize: 22,
-    lineHeight: 28,
-  },
-  demoSubtitle: {
-    ...Typography.body,
-    fontSize: 13,
-    lineHeight: 18,
-  },
-  closeButton: {
-    width: 36,
-    height: 36,
-    borderRadius: 18,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  demoContent: {
-    alignItems: 'center',
-    paddingTop: 12,
-    paddingBottom: 32,
   },
   pressed: {
     opacity: 0.72,

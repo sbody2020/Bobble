@@ -40,6 +40,17 @@ export function useBobbles(params: ListBobblesParams = {}, enabled = true) {
   });
 }
 
+export function useAllBobbles(enabled = true) {
+  const isAuthenticated = useAppStore((s) => s.isAuthenticated);
+  const isGuest = useAppStore((s) => s.isGuest);
+  return useQuery({
+    queryKey: [...queryKeys.bobbles.all, 'all-pages'] as const,
+    queryFn: () => bobblesApi.listAllBobbles(),
+    enabled: enabled && (isAuthenticated || isGuest),
+    staleTime: 30_000,
+  });
+}
+
 export function useBobble(id: string | undefined, enabled = true) {
   const isAuthenticated = useAppStore((s) => s.isAuthenticated);
   const isGuest = useAppStore((s) => s.isGuest);
